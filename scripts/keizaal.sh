@@ -17,21 +17,23 @@ for _ in $(seq 45); do p=$(cat "$RUN/teardown.lock/pid" 2>/dev/null); [ -n "$p" 
 for _ in $(seq 120); do [ -d "$RUN/deploy.lock" ] || break; sleep 1; done
 [ -z "$(other_steam_pids)" ] || { echo "tf2mt's Steam is running with the same account — close it first."; exit 1; }
 
-if ! game_running; then
+nl="$GAMEDIR/Data/NirnLabUIPlatform/NirnLabUIPlatform.dll"; ours="$SKYRIMMT_ROOT/tools/keizaal/NirnLabUIPlatform.dll"
+css="$GAMEDIR/Data/Platform/UI/assets/app.css"
+settled() { [ $(( $(date +%s) - $(stat -f %m "$1" 2>/dev/null || echo 0) )) -ge 2 ]; }   # not being written right now
+fix_ui() {   # quiet: no warning (the watcher below calls it every second)
   # Keizaal's NirnLabUIPlatform with CPU frames under Wine (tools/keizaal/README.md): only over the exact DLL Keizaal
   # ships, never over another version. Another version (a Keizaal update) is left alone and reported: the app shows
   # "warning: " lines
-  nl="$GAMEDIR/Data/NirnLabUIPlatform/NirnLabUIPlatform.dll"; ours="$SKYRIMMT_ROOT/tools/keizaal/NirnLabUIPlatform.dll"
   case "$(shasum -a 256 "$nl" 2>/dev/null | cut -c1-64)" in
     b2f564afc796ed7c07c3a2993d229fa13aa20b1fc9ba23767229adc1519d13cf)
-      cp "$ours" "$nl" && echo "in-game UI: NirnLabUIPlatform with CPU frames" ;;
+      settled "$nl" && cp "$ours" "$nl" && echo "in-game UI: NirnLabUIPlatform with CPU frames" ;;
     "" | "$(shasum -a 256 "$ours" | cut -c1-64)") ;;
-    *) echo "warning: Keizaal updated NirnLabUIPlatform — SkyrimMT's fix no longer applies, the in-game UI may stay invisible." ;;
+    *) [ "${1:-}" = quiet ] || echo "warning: Keizaal updated NirnLabUIPlatform — SkyrimMT's fix no longer applies, the in-game UI may stay invisible." ;;
   esac
   # Keizaal's UI asks for its fonts at /assets/… from a file:// page (the drive root): relative paths find them
-  css="$GAMEDIR/Data/Platform/UI/assets/app.css"
-  grep -q 'url(/assets/' "$css" 2>/dev/null && sed -i '' 's#url(/assets/#url(./#g' "$css" && echo "in-game UI: font paths fixed"
-fi
+  grep -q 'url(/assets/' "$css" 2>/dev/null && settled "$css" && sed -i '' 's#url(/assets/#url(./#g' "$css" && echo "in-game UI: font paths fixed"
+}
+game_running || fix_ui
 
 ensure_steam || { echo "Steam did not log on — open Steam (scripts/steam.sh --login)"; exit 1; }
 # push-to-talk as a toggle: F3 or the mouse's forward button holds Keizaal's talk key (its pushToTalk setting: a key, or
@@ -43,3 +45,6 @@ tt="$SKYRIMMT_ROOT/tools/talktoggle.exe"
 # already open: a second start would hand its last argument to the launcher as a login link (it crashes on the flag)
 pgrep -f 'keizaal-online\.exe' >/dev/null && { echo "launcher already open"; exit 0; }
 "$SKYRIMMT_ROOT/scripts/run-exe.sh" "$EXE" --in-process-gpu
+# A Keizaal update the launcher installs when it starts puts its files back: redo the fixes after it, until the game
+# starts (never over files the game has open). ponytail: 10 min cap; a Play clicked later still finds the fixes in place
+( for _ in $(seq 600); do game_running && break; fix_ui quiet; sleep 1; done ) >>"$SKYRIM_HOME/logs/launcher.log" 2>&1 </dev/null &
