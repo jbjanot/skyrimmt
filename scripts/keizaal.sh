@@ -36,12 +36,12 @@ fix_ui() {   # quiet: no warning (the watcher below calls it every second)
 game_running || fix_ui
 
 ensure_steam || { echo "Steam did not log on — open Steam (scripts/steam.sh --login)"; exit 1; }
-# push-to-talk as a toggle: F3 or the mouse's forward button holds Keizaal's talk key (its pushToTalk setting: a key, or
-# MouseButton3/4 = the back/forward buttons) until pressed again; quits by itself with the launcher and the game
+# push-to-talk as a toggle: F3 or the mouse's middle button holds Keizaal's talk key (its pushToTalk setting: a key, or
+# MouseButton2/3/4 = the middle/back/forward buttons) until pressed again; quits by itself with the launcher and the game
 ptt=$(sed -n 's/.*"pushToTalk": *"\([^"]*\)".*/\1/p' "$GAMEDIR/Data/Platform/Plugins/skymp5-client-settings.txt" 2>/dev/null | head -1)
-case "$ptt" in MouseButton3) ptt=X1 ;; MouseButton4) ptt=X2 ;; [A-Za-z0-9] | F[1-9] | F1[0-2]) ;; *) ptt=V ;; esac
+case "$ptt" in MouseButton2) ptt=MB ;; MouseButton3) ptt=X1 ;; MouseButton4) ptt=X2 ;; [A-Za-z0-9] | F[1-9] | F1[0-2]) ;; *) ptt=V ;; esac
 tt="$SKYRIMMT_ROOT/tools/talktoggle.exe"
-[ -f "$tt" ] && [ "$ptt" != X2 ] && "$SKYRIMMT_ROOT/scripts/run-exe.sh" "$tt" F3 X2 "$ptt" >/dev/null
+[ -f "$tt" ] && [ "$ptt" != MB ] && "$SKYRIMMT_ROOT/scripts/run-exe.sh" "$tt" F3 MB "$ptt" >/dev/null
 # already open: a second start would hand its last argument to the launcher as a login link (it crashes on the flag)
 pgrep -f 'keizaal-online\.exe' >/dev/null && { echo "launcher already open"; exit 0; }
 "$SKYRIMMT_ROOT/scripts/run-exe.sh" "$EXE" --in-process-gpu

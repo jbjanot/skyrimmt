@@ -1,6 +1,6 @@
 // talktoggle.exe — Keizaal Online's push-to-talk as a toggle: one press of a toggle holds the talk key or button down,
 // the next press releases it. Runs in the game's Wine prefix next to Keizaal's launcher (scripts/keizaal.sh starts it):
-//   talktoggle.exe [TOGGLE… TALK]   F1…F12, a letter, or X1 / X2 (the mouse's back / forward buttons); the last one is
+//   talktoggle.exe [TOGGLE… TALK]   F1…F12, a letter, MB (the mouse's middle button) or X1 / X2 (back / forward); the last one is
 //                                   the talk key Keizaal listens to. Default: F3 V (Keizaal binds F1, F2 and F6 already)
 // Low-level hooks only see input going to Wine windows, so other Mac apps keep the toggles, and the held key or button
 // is injected like a real one (DirectInput, raw input and hooks all see it). It swallows the toggles and flips the talk
@@ -18,13 +18,14 @@ static DWORD mainThread;
 
 static UINT parseKey(const char *s) {
     int n;
+    if ((s[0] == 'M' || s[0] == 'm') && (s[1] == 'B' || s[1] == 'b') && !s[2]) return VK_MBUTTON;
     if ((s[0] == 'X' || s[0] == 'x') && (s[1] == '1' || s[1] == '2') && !s[2]) return s[1] == '1' ? VK_XBUTTON1 : VK_XBUTTON2;
     if ((s[0] == 'F' || s[0] == 'f') && sscanf(s + 1, "%d", &n) == 1 && n >= 1 && n <= 12) return VK_F1 + n - 1;
     if (s[0] && !s[1] && isalnum((unsigned char)s[0])) return (UINT)toupper((unsigned char)s[0]);
     return 0;
 }
 
-static BOOL isMouse(UINT vk) { return vk == VK_XBUTTON1 || vk == VK_XBUTTON2; }
+static BOOL isMouse(UINT vk) { return vk == VK_MBUTTON || vk == VK_XBUTTON1 || vk == VK_XBUTTON2; }
 
 static BOOL isToggle(UINT vk) {
     for (int i = 0; i < toggleCount; i++) if (toggles[i] == vk) return TRUE;
@@ -35,8 +36,11 @@ static void sendTalk(BOOL down) {
     INPUT in = {0};
     if (isMouse(talkVk)) {
         in.type = INPUT_MOUSE;
-        in.mi.mouseData = talkVk == VK_XBUTTON1 ? XBUTTON1 : XBUTTON2;
-        in.mi.dwFlags = down ? MOUSEEVENTF_XDOWN : MOUSEEVENTF_XUP;
+        if (talkVk == VK_MBUTTON) in.mi.dwFlags = down ? MOUSEEVENTF_MIDDLEDOWN : MOUSEEVENTF_MIDDLEUP;
+        else {
+            in.mi.mouseData = talkVk == VK_XBUTTON1 ? XBUTTON1 : XBUTTON2;
+            in.mi.dwFlags = down ? MOUSEEVENTF_XDOWN : MOUSEEVENTF_XUP;
+        }
     } else {
         in.type = INPUT_KEYBOARD;
         in.ki.wVk = (WORD)talkVk;
@@ -65,10 +69,11 @@ static LRESULT CALLBACK keyHook(int code, WPARAM wp, LPARAM lp) {
 
 static LRESULT CALLBACK mouseHook(int code, WPARAM wp, LPARAM lp) {
     const MSLLHOOKSTRUCT *m = (const MSLLHOOKSTRUCT *)lp;
-    if (code == HC_ACTION && !(m->flags & LLMHF_INJECTED) && (wp == WM_XBUTTONDOWN || wp == WM_XBUTTONUP)
-        && isToggle(HIWORD(m->mouseData) == XBUTTON1 ? VK_XBUTTON1 : VK_XBUTTON2)) {
+    UINT vk = wp == WM_MBUTTONDOWN || wp == WM_MBUTTONUP ? VK_MBUTTON
+            : wp == WM_XBUTTONDOWN || wp == WM_XBUTTONUP ? (HIWORD(m->mouseData) == XBUTTON1 ? VK_XBUTTON1 : VK_XBUTTON2) : 0;
+    if (code == HC_ACTION && vk && !(m->flags & LLMHF_INJECTED) && isToggle(vk)) {
         static BOOL pressed;
-        toggled(wp == WM_XBUTTONDOWN, &pressed);
+        toggled(wp == WM_MBUTTONDOWN || wp == WM_XBUTTONDOWN, &pressed);
         return 1;
     }
     return CallNextHookEx(NULL, code, wp, lp);
