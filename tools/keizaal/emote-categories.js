@@ -9,7 +9,7 @@
     'Gestes': 'wave salute silentbow getattention pointfar pointclose pointfar2 response-positive response-negative apologize hug holdright give take laugh crying surrender ceremony-chest ceremony-welcome',
     'Émotions': 'crying shy laugh hug apologize taunt1 taunt2 taunt3 taunt4',
     'Hostile': 'taunt1 taunt2 taunt3 taunt4 stab defensivegesture standoffish whinekick',
-    'Fête': 'war-cheer spectator-cheer shieldcheer clapping applaud3 applaud4 applaud5 applaud-sarcastic toast cicerodance1 cicerodance2 pray',
+    'Fête': 'war-cheer spectator-cheer shieldcheer clapping applaud3 applaud4 applaud5 applaud-sarcastic toast cicerodance1 cicerodance2 pray getattention',
     'Taverne': 'drink bardrinking toast eating drinktray barcounter',
     'Lecture': 'note bookreading ledger writetable study',
     'Musique': 'drum lute flute blowhorn-imperial blowhorn-stormcloak pray',
