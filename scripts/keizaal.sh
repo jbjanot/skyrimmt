@@ -29,6 +29,12 @@ fix_ui() {   # quiet: no warning (the watcher below calls it every second)
     "" | "$(shasum -a 256 "$ours" | cut -c1-64)") ;;
     *) [ "${1:-}" = quiet ] || echo "warning: Keizaal updated NirnLabUIPlatform — SkyrimMT's fix no longer applies, the in-game UI may stay invisible." ;;
   esac
+  # category tabs in the emote library (tools/keizaal/emote-categories.js); the launcher's repair puts index.html back
+  local ui="$GAMEDIR/Data/Platform/UI" js="$SKYRIMMT_ROOT/tools/keizaal/emote-categories.js"
+  [ -f "$ui/index.html" ] || return 0
+  cmp -s "$js" "$ui/emote-categories.js" || cp "$js" "$ui/"
+  grep -q 'emote-categories\.js' "$ui/index.html" || { settled "$ui/index.html" &&
+    sed -i '' 's#</body>#<script src="./emote-categories.js"></script></body>#' "$ui/index.html" && echo "in-game UI: emote categories"; }
 }
 game_running || fix_ui
 

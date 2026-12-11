@@ -11,3 +11,8 @@ MIT licence: `LICENSE-NirnLabUIPlatform`.
 - patched:  `dda65cf961df75a2cd6914462b8d08b18dc56e1e888256f160d9612db3a88257`
 
 Remove both once Keizaal ships a NirnLabUIPlatform with the fix.
+
+`emote-categories.js`: category tabs (Poses, Gestes, Fête…) above the emote library, a SkyrimMT addition to Keizaal's
+UI. DOM only: cards are recognised by their image, Keizaal's drag & drop and wheel are untouched, an emote it doesn't
+know yet goes to "Autres". `scripts/keizaal.sh` copies it next to the UI and adds its `<script>` to `index.html`,
+again after each launcher repair. Edit the categories in `CATS` at the top of the file.
