@@ -5,14 +5,14 @@
 (() => {
   const CATS = {
     'Poses': 'idle-crossedarms handsbehindback handonchin staticpose-a nervous shy fidget barcounter walllean leantable sitledge sitcross laiddown warmhands warmhandssitting warmarms study lookfar examine peekcorner-left peekcorner-right kneel wipebrow note bookreading playdoll',
-    'Parler': 'talk-a talk-b talk-c talk-d spectator-talking handonchin response-positive response-negative',
-    'Gestes': 'wave salute silentbow getattention pointfar pointclose pointfar2 response-positive response-negative apologize hug holdright give take laugh crying surrender',
+    'Parler': 'talk-a talk-b talk-c talk-d spectator-talking handonchin response-positive response-negative mesmerize',
+    'Gestes': 'wave salute silentbow getattention pointfar pointclose pointfar2 response-positive response-negative apologize hug holdright give take laugh crying surrender ceremony-chest ceremony-welcome',
     'Émotions': 'crying shy laugh hug apologize',
     'Hostile': 'taunt1 taunt2 taunt3 taunt4 stab defensivegesture standoffish whinekick',
-    'Fête': 'war-cheer spectator-cheer shieldcheer clapping applaud3 applaud4 applaud5 applaud-sarcastic toast cicerodance1 cicerodance2',
+    'Fête': 'war-cheer spectator-cheer shieldcheer clapping applaud3 applaud4 applaud5 applaud-sarcastic toast cicerodance1 cicerodance2 pray',
     'Taverne': 'drink bardrinking toast eating drinktray barcounter',
     'Lecture': 'note bookreading ledger writetable study',
-    'Musique': 'drum lute flute blowhorn-imperial blowhorn-stormcloak',
+    'Musique': 'drum lute flute blowhorn-imperial blowhorn-stormcloak pray',
     'Métiers': 'sweeping hoe chiselkneeling chiselstanding hammertable hammerwall scrapebark bucketfill stonepickup pickup pickup-ground pullchain carrypot drinktray flowernet cleansword lockpick searchchest searchtable sell',
     'Blessé': 'injured wounded1 wounded2 wounded3 cough bleedout playdead cower boundknees executionee',
     'Rituel': 'pray blessingkneel kneel meditate ceremony-welcome ceremony-blessing ceremony-chest handcut blacksacrament ritualspell ritualskull1 ritualskull2 mesmerize',
