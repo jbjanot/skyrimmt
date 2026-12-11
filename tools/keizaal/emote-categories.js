@@ -7,14 +7,14 @@
     'Poses': 'idle-crossedarms handsbehindback handonchin staticpose-a nervous shy fidget barcounter walllean leantable sitledge sitcross laiddown warmhands warmhandssitting warmarms study lookfar examine peekcorner-left peekcorner-right kneel wipebrow note bookreading playdoll',
     'Parler': 'talk-a talk-b talk-c talk-d spectator-talking handonchin response-positive response-negative mesmerize',
     'Gestes': 'wave salute silentbow getattention pointfar pointclose pointfar2 response-positive response-negative apologize hug holdright give take laugh crying surrender ceremony-chest ceremony-welcome',
-    'Émotions': 'crying shy laugh hug apologize',
+    'Émotions': 'crying shy laugh hug apologize taunt1 taunt2 taunt3 taunt4',
     'Hostile': 'taunt1 taunt2 taunt3 taunt4 stab defensivegesture standoffish whinekick',
     'Fête': 'war-cheer spectator-cheer shieldcheer clapping applaud3 applaud4 applaud5 applaud-sarcastic toast cicerodance1 cicerodance2 pray',
     'Taverne': 'drink bardrinking toast eating drinktray barcounter',
     'Lecture': 'note bookreading ledger writetable study',
     'Musique': 'drum lute flute blowhorn-imperial blowhorn-stormcloak pray',
     'Métiers': 'sweeping hoe chiselkneeling chiselstanding hammertable hammerwall scrapebark bucketfill stonepickup pickup pickup-ground pullchain carrypot drinktray flowernet cleansword lockpick searchchest searchtable sell',
-    'Blessé': 'injured wounded1 wounded2 wounded3 cough bleedout playdead cower boundknees executionee',
+    'Blessé': 'injured wounded1 wounded2 wounded3 cough bleedout playdead cower boundknees executionee blessingkneel',
     'Rituel': 'pray blessingkneel kneel meditate ceremony-welcome ceremony-blessing ceremony-chest handcut blacksacrament ritualspell ritualskull1 ritualskull2 mesmerize',
   };
   const ALL = 'Toutes', OTHER = 'Autres', KEY = 'skyrimmt-emote-category';
@@ -32,7 +32,10 @@
     'color:rgba(232,220,195,.8);font:inherit;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}' +
     '.skmt-cats button:hover{border-color:rgba(201,170,110,.8);color:#f3e6c4}' +
     '.skmt-cats button.on{border-color:#c9aa6e;background:rgba(201,170,110,.22);color:#f3e6c4}' +
-    '.skmt-cats.searching button{opacity:.45}';
+    '.skmt-cats.searching button{opacity:.45}' +
+    // whole titles on the cards (Keizaal cuts them to one line with "…"); their box sits at the card's bottom, so a
+    // second line grows upwards
+    'button[data-skmt-card] .line-clamp-1{display:block!important;-webkit-line-clamp:none!important;overflow:visible!important}';
   const filter = document.createElement('style');
   document.head.append(css, filter);
 
@@ -50,6 +53,10 @@
   }
 
   function apply() {
+    document.querySelectorAll('button img[src*="assets/animations/"]').forEach((img) => {   // library and wheel
+      const b = img.closest('button');
+      if (!b.hasAttribute('data-skmt-card')) b.setAttribute('data-skmt-card', '');
+    });
     const cards = Array.from(document.querySelectorAll('.pause-panel button.cursor-grab img[src*="assets/animations/"]'));
     let others = 0;
     cards.forEach((img) => {
