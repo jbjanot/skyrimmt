@@ -1,14 +1,15 @@
-// Keizaal emote library: category tabs above the cards (SkyrimMT addition, injected by scripts/keizaal.sh).
+// Keizaal emote wheel, SkyrimMT additions (injected by scripts/keizaal.sh): category tabs above the library's cards,
+// the wheel left of the library, and its key as a toggle.
 // Works on the DOM only, never on Keizaal's app.js: a card is recognised by its image (assets/animations/<name>.png),
 // its drag & drop and the wheel stay Keizaal's. An emote missing from CATS (a Keizaal update) lands in "Autres".
 (() => {
   const CATS = {
-    'Poses': 'idle-crossedarms handsbehindback handonchin staticpose-a nervous shy fidget barcounter walllean leantable sitledge sitcross laiddown warmhands warmhandssitting warmarms study lookfar examine peekcorner-left peekcorner-right kneel wipebrow note bookreading',
+    'Poses': 'idle-crossedarms handsbehindback handonchin staticpose-a nervous shy fidget barcounter walllean leantable sitledge sitcross laiddown warmhands warmhandssitting warmarms study lookfar examine peekcorner-left peekcorner-right kneel wipebrow note bookreading playdoll',
     'Parler': 'talk-a talk-b talk-c talk-d spectator-talking handonchin response-positive response-negative defensivegesture',
     'Gestes': 'wave salute silentbow getattention pointfar pointclose pointfar2 response-positive response-negative apologize hug holdright give take laugh crying surrender',
     'Émotions': 'crying shy laugh hug apologize',
     'Hostile': 'taunt1 taunt2 taunt3 taunt4 stab defensivegesture standoffish whinekick',
-    'Fête': 'war-cheer spectator-cheer shieldcheer clapping applaud3 applaud4 applaud5 applaud-sarcastic toast cicerodance1 cicerodance2 playdoll',
+    'Fête': 'war-cheer spectator-cheer shieldcheer clapping applaud3 applaud4 applaud5 applaud-sarcastic toast cicerodance1 cicerodance2',
     'Taverne': 'drink bardrinking toast eating drinktray barcounter',
     'Lecture': 'note bookreading ledger writetable study',
     'Musique': 'drum lute flute blowhorn-imperial blowhorn-stormcloak',
@@ -61,11 +62,11 @@
     if (cards.length) {
       const scroll = cards[0].closest('button').parentElement.parentElement;   // grid -> its scrolling box
       if (!bar || bar.nextElementSibling !== scroll) { if (bar) bar.remove(); bar = makeBar(); scroll.before(bar); }
-      // the library stays open (keizaal.sh's panel-open patch): centre the wheel in the space left of it.
+      // the library stays open (keizaal.sh's panel-open patch): centre the wheel in the space left of it. Keizaal's own
+      // width for that panel ("w-[34rem] max-w-[38vw]"), in CSS so it follows the interface size setting (rem)
       // ponytail: shifted even if that patch stopped applying after a Keizaal update (keizaal.sh warns then)
-      const slider = scroll.closest('.pause-panel').parentElement, screen = slider.parentElement;
-      const pad = slider.offsetWidth + 'px';
-      if (screen.style.paddingRight !== pad) screen.style.paddingRight = pad;
+      const screen = scroll.closest('.pause-panel').parentElement.parentElement;
+      if (!screen.style.paddingRight) screen.style.paddingRight = 'min(34rem, 38vw)';
     }
     if (!bar) return;
     // typing a name searches every emote: the category would hide what the search finds
@@ -81,11 +82,30 @@
     if (filter.textContent !== rule) filter.textContent = rule;
   }
 
+  // The emote key as a toggle: the game calls the menu store's releaseAnimationHold when the key comes up, which
+  // closed the wheel. Now that release keeps it open (pinned); the next press toggles it shut, its release closes it
+  // and gives the game its focus back, as Keizaal's own close does. Playing an emote closes it too.
+  function closeWheel() {
+    window.useMenuStore.setState({ animationOpen: false, animationPinned: false });
+    if (window.skyrimPlatform) window.skyrimPlatform.sendMessage('release-browser-focus');
+  }
+  let toggled = false;
+  function toggleKey() {
+    const m = window.useMenuStore;
+    if (toggled || !m || typeof m.getState().releaseAnimationHold !== 'function') return;
+    toggled = true;
+    m.setState({ releaseAnimationHold: () => (m.getState().animationOpen ? m.setState({ animationPinned: true }) : closeWheel()) });
+  }
+  document.addEventListener('click', (e) => {   // after React's own click handler, which plays the emote
+    const b = e.target.closest && e.target.closest('button');
+    if (toggled && b && b.querySelector('img[src*="assets/animations/"]')) setTimeout(closeWheel, 0);
+  });
+
   let queued = false;
   new MutationObserver(() => {
     if (queued) return;
     queued = true;
-    setTimeout(() => { queued = false; apply(); }, 30);   // batches React's bursts of DOM changes
+    setTimeout(() => { queued = false; toggleKey(); apply(); }, 30);   // batches React's bursts of DOM changes
   }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('input', apply, true);
 })();
