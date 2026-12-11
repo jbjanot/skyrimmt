@@ -6,6 +6,7 @@
     'Poses': 'idle-crossedarms handsbehindback handonchin staticpose-a nervous shy fidget barcounter walllean leantable sitledge sitcross laiddown warmhands warmhandssitting warmarms study lookfar examine peekcorner-left peekcorner-right kneel wipebrow note bookreading',
     'Parler': 'talk-a talk-b talk-c talk-d spectator-talking handonchin response-positive response-negative defensivegesture',
     'Gestes': 'wave salute silentbow getattention pointfar pointclose pointfar2 response-positive response-negative apologize hug holdright give take laugh crying surrender',
+    'Émotions': 'crying shy laugh hug apologize',
     'Hostile': 'taunt1 taunt2 taunt3 taunt4 stab defensivegesture standoffish whinekick',
     'Fête': 'war-cheer spectator-cheer shieldcheer clapping applaud3 applaud4 applaud5 applaud-sarcastic toast cicerodance1 cicerodance2 playdoll',
     'Taverne': 'drink bardrinking toast eating drinktray barcounter',
