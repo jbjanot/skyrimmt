@@ -35,6 +35,22 @@ fix_ui() {   # quiet: no warning (the watcher below calls it every second)
   cmp -s "$js" "$ui/emote-categories.js" || cp "$js" "$ui/"
   grep -q 'emote-categories\.js' "$ui/index.html" || { settled "$ui/index.html" &&
     sed -i '' 's#</body>#<script src="./emote-categories.js"></script></body>#' "$ui/index.html" && echo "in-game UI: emote categories"; }
+  # Keizaal's emote wheel in app.js, each patch only where its code has exactly one match (else a Keizaal update changed
+  # it: reported, left alone). keep-placed: the library keeps the emotes already on the wheel (drops the
+  # ".filter(e=>!slots.includes(e.id))"). panel-open: the library stays open (its "hovered||searching||dragging" → true);
+  # emote-categories.js moves the wheel left of it
+  local name re rep
+  settled "$ui/app.js" || return 0   # once: our own first patch makes the file look fresh
+  while read -r name re rep; do
+    grep -q "skmt-$name" "$ui/app.js" ||
+    case "$(RE="$re" perl -0ne '$n=()=/$ENV{RE}/g; print $n' "$ui/app.js")" in
+      1) RE="$re" REP="$rep/*skmt-$name*/" perl -0pi -e 's/$ENV{RE}/$ENV{REP}/' "$ui/app.js" && echo "in-game UI: emote wheel $name" ;;
+      *) [ "${1:-}" = quiet ] || echo "warning: Keizaal changed its emote wheel — SkyrimMT's $name patch no longer applies." ;;
+    esac
+  done <<'EOF'
+keep-placed \.filter\(([\w$]+)=>![\w$]+\.includes\(\1\.id\)\)(?=\.filter\()
+panel-open (?<=[\w$]=)!\(([\w$]+)!=null&&\1\.moved\)&&\([\w$]+\|\|[\w$]+\|\|[\w$]+\) !0
+EOF
 }
 game_running || fix_ui
 

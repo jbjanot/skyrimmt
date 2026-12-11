@@ -16,3 +16,7 @@ Remove both once Keizaal ships a NirnLabUIPlatform with the fix.
 UI. DOM only: cards are recognised by their image, Keizaal's drag & drop and wheel are untouched, an emote it doesn't
 know yet goes to "Autres". `scripts/keizaal.sh` copies it next to the UI and adds its `<script>` to `index.html`,
 again after each launcher repair. Edit the categories in `CATS` at the top of the file.
+
+It also patches Keizaal's `app.js` (same moment, same repair): the library keeps the emotes already on the wheel, and
+stays open with the wheel centred left of it. Each patch applies only where the code has exactly the shape expected;
+after a Keizaal update that changes it, the launcher log says which patch no longer applies and the file is left alone.

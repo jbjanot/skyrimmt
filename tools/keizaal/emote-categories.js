@@ -3,8 +3,9 @@
 // its drag & drop and the wheel stay Keizaal's. An emote missing from CATS (a Keizaal update) lands in "Autres".
 (() => {
   const CATS = {
-    'Poses': 'idle-crossedarms handsbehindback handonchin staticpose-a nervous shy fidget barcounter walllean leantable sitledge sitcross laiddown warmhands warmhandssitting warmarms study lookfar examine peekcorner-left peekcorner-right kneel wipebrow',
-    'Gestes': 'wave salute silentbow getattention pointfar pointclose pointfar2 response-positive response-negative apologize hug holdright give take talk-a talk-b talk-c talk-d spectator-talking laugh crying surrender',
+    'Poses': 'idle-crossedarms handsbehindback handonchin staticpose-a nervous shy fidget barcounter walllean leantable sitledge sitcross laiddown warmhands warmhandssitting warmarms study lookfar examine peekcorner-left peekcorner-right kneel wipebrow note bookreading',
+    'Parler': 'talk-a talk-b talk-c talk-d spectator-talking handonchin response-positive response-negative defensivegesture',
+    'Gestes': 'wave salute silentbow getattention pointfar pointclose pointfar2 response-positive response-negative apologize hug holdright give take laugh crying surrender',
     'Hostile': 'taunt1 taunt2 taunt3 taunt4 stab defensivegesture standoffish whinekick',
     'Fête': 'war-cheer spectator-cheer shieldcheer clapping applaud3 applaud4 applaud5 applaud-sarcastic toast cicerodance1 cicerodance2 playdoll',
     'Taverne': 'drink bardrinking toast eating drinktray barcounter',
@@ -59,6 +60,11 @@
     if (cards.length) {
       const scroll = cards[0].closest('button').parentElement.parentElement;   // grid -> its scrolling box
       if (!bar || bar.nextElementSibling !== scroll) { if (bar) bar.remove(); bar = makeBar(); scroll.before(bar); }
+      // the library stays open (keizaal.sh's panel-open patch): centre the wheel in the space left of it.
+      // ponytail: shifted even if that patch stopped applying after a Keizaal update (keizaal.sh warns then)
+      const slider = scroll.closest('.pause-panel').parentElement, screen = slider.parentElement;
+      const pad = slider.offsetWidth + 'px';
+      if (screen.style.paddingRight !== pad) screen.style.paddingRight = pad;
     }
     if (!bar) return;
     // typing a name searches every emote: the category would hide what the search finds
