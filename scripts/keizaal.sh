@@ -67,3 +67,4 @@ pgrep -f 'keizaal-online\.exe' >/dev/null && { echo "launcher already open"; exi
 # A Keizaal update the launcher installs when it starts puts its files back: redo the fix after it, until the game
 # starts (never over files the game has open). ponytail: 10 min cap; a Play clicked later still finds the fixes in place
 ( for _ in $(seq 600); do game_running && break; fix_ui quiet; sleep 1; done ) >>"$SKYRIM_HOME/logs/launcher.log" 2>&1 </dev/null &
+"$SKYRIMMT_ROOT/scripts/discord-presence.sh" >>"$SKYRIM_HOME/logs/launcher.log" 2>&1 </dev/null &
